@@ -1,0 +1,113 @@
+{
+  "extractor": {
+    "type": "MysqlCanalCdc",
+    "extractType": "cdc",
+    "dbType": "mysql",
+    "connInfo": {
+      "username": "root",
+      "password": "123456",
+      "host": "localhost",
+      "port": 3307,
+      "db": null,
+      "schema": null
+    },
+    "gtidEnabled": false,
+    "startPosition": {
+      "type": "MysqlCdc",
+      "serverId": "1",
+      "binlogFile": "mysql-bin.000004",
+      "binlogPos": 724656,
+      "gtids": "6e01ed9c-6603-11f0-80d5-fe91909b081c:1-4156",
+      "timestamp": 1714732800000
+    },
+    "slaveId": 1234,
+    "memoryStorageBufferSize": 1024,
+    "transactionSize": 128,
+    "defaultConnectionTimeoutInSeconds": 30,
+    "receiveBufferSize": 1024,
+    "sendBufferSize": 1024,
+    "needLoopbackFilter": true,
+    "enableHeartBeat": true,
+    "enableTableLevelTopic": false,
+    "enablePKLevelPartition": true,
+    "detectingSQL": "SELECT 1",
+    "filterTableError": true,
+    "ssl": false,
+    "stuckExitTime": 120,
+    "flowThreshold": 5000
+  },
+  "filter": {
+    "doTbs": [
+      {
+        "db": "",
+        "schema": "aaa",
+        "tb": ".*"
+      },
+      {
+        "db": "",
+        "schema": "shicai",
+        "tb": ".*"
+      }
+    ],
+    "ignoreTbs": [
+      {
+        "db": "",
+        "schema": "bbb",
+        "tb": ".*"
+      }
+    ],
+    "ignoreCols": null,
+    "doEvents": null
+  },
+  "sinker": {
+    "type": "MysqlSync",
+    "sinkType": "sync",
+    "dbType": "mysql",
+    "connInfo": {
+      "username": "root",
+      "password": "123456",
+      "host": "localhost",
+      "port": 3308,
+      "db": null,
+      "schema": null
+    },
+    "batchSize": 100,
+    "replace": true,
+    "disableForeignKeyChecks": false
+  },
+  "router": {
+    "schemaMap": {
+      "aaa": "dst_aaa"
+    },
+    "tbMap": {
+        "{\"schema\":\"aaa\",\"tb\":\"tb_1\"}": "{\"schema\":\"dst_aaa\",\"tb\":\"dst_tb_1\"}",
+        "{\"schema\":\"aaa\",\"tb\":\"tb_2\"}": "{\"schema\":\"dst_aaa\",\"tb\":\"dst_tb_2\"}"
+    },
+    "colMap": {
+        "{\"schema\":\"aaa\",\"tb\":\"tb_4\"}": {
+            "value": "dst_value",
+            "name": "user_name",
+            "email": "user_email"
+        }
+    },
+    "topicMap": {
+        "{\"schema\":\"aaa\",\"tb\":\"tb_1\"}": "user-events",
+        "{\"schema\":\"aaa\",\"tb\":\"tb_2\"}": "order-events"
+    }
+  },
+  "parallelizer": {
+    "parallelType": "table",
+    "parallelSize": 8
+  },
+  "pipeline": {
+    "bufferSize": 8192,
+    "batchSize": 1000,
+    "batchTimeoutMs": 100,
+    "checkpointIntervalSecs": 60
+  },
+  "log": {
+    "logDir": "./logs",
+    "logLevel": "INFO",
+    "log4rsFile": "log4rs.xml"
+  }
+} 
